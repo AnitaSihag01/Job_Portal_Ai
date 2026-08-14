@@ -9,7 +9,7 @@ An AI-powered job portal built using Spring Boot.
 ## Completed Features
 
 - User Registration  
-- User Login  
+- User Login
 - JWT Authentication  
 - Spring Security Configuration  
 - User Role Management  
