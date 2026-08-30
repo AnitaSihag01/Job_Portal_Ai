@@ -45,13 +45,16 @@ public class RecruiterProfileService {
                 recruiterProfileRepository.findByUser(user)
                         .orElse(
                                 RecruiterProfile.builder()
-                                        .companyName(request.getCompanyName())
-                                        .companyDescription(request.getCompanyDescription())
-                                        .website(request.getWebsite())
-                                        .location(request.getLocation())
                                         .user(user)
                                         .build()
                         );
+
+        // set the fields every time, whether this is a new profile
+        // or one that already existed - otherwise updates get silently ignored
+        profile.setCompanyName(request.getCompanyName());
+        profile.setCompanyDescription(request.getCompanyDescription());
+        profile.setWebsite(request.getWebsite());
+        profile.setLocation(request.getLocation());
 
 
         RecruiterProfile savedProfile =
@@ -67,6 +70,12 @@ public class RecruiterProfileService {
                 .recruiterName(user.getName())
                 .email(user.getEmail())
                 .build();
+    }
+
+    // separate update method, same logic as createProfile but named
+    // clearly so the controller can expose a proper PUT endpoint
+    public RecruiterProfileResponse updateProfile(RecruiterProfileRequest request) {
+        return createProfile(request);
     }
 
     public RecruiterProfileResponse getProfile(){

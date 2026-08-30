@@ -52,6 +52,16 @@ public class RecruiterController {
         return ResponseEntity.ok(response);
     }
 
+    @PutMapping("/profile")
+    public ResponseEntity<RecruiterProfileResponse> updateProfile(
+            @RequestBody RecruiterProfileRequest request){
+
+        RecruiterProfileResponse response =
+                recruiterProfileService.updateProfile(request);
+
+        return ResponseEntity.ok(response);
+    }
+
     // dashBoard
 
     @GetMapping("/dashboard")

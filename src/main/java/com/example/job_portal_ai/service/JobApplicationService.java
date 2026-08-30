@@ -5,11 +5,13 @@ import com.example.job_portal_ai.dto.JobApplicationResponseDto;
 import com.example.job_portal_ai.dto.RecruiterApplicationResponseDto;
 import com.example.job_portal_ai.entity.Job;
 import com.example.job_portal_ai.entity.JobApplication;
+import com.example.job_portal_ai.entity.RecruiterProfile;
 import com.example.job_portal_ai.entity.User;
 import com.example.job_portal_ai.entity.type.ApplicationStatus;
 import com.example.job_portal_ai.exception.UserNotFoundException;
 import com.example.job_portal_ai.repository.JobApplicationRepository;
 import com.example.job_portal_ai.repository.JobRepository;
+import com.example.job_portal_ai.repository.RecruiterProfileRepository;
 import com.example.job_portal_ai.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,9 +26,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class JobApplicationService {
 
-    private final JobApplicationRepository jobApplicationRepository;  // ℹ️ save application
-    private final JobRepository jobRepository;  // ℹ️ find the job candidate is applying for
-    private final UserRepository userRepository; // ℹ️ find logged-in candidate
+    private final JobApplicationRepository jobApplicationRepository;  //  save application
+    private final JobRepository jobRepository;  //  find the job candidate is applying for
+    private final UserRepository userRepository; //  find logged-in candidate
+    private final RecruiterProfileRepository recruiterProfileRepository;
 
     public JobApplicationResponseDto applyJob(JobApplicationRequestDto request){
 
@@ -46,6 +49,12 @@ public class JobApplicationService {
                 .orElseThrow(() ->
                         new RuntimeException("Job not found")
                 );
+
+
+        // new check -> stop duplicate applications
+        if (jobApplicationRepository.existsByCandidateAndJob(candidate, job)) {
+            throw new RuntimeException("You have already applied to this job");
+        }
 
 
         JobApplication application = JobApplication.builder()
@@ -70,7 +79,6 @@ public class JobApplicationService {
                 .appliedAt(savedApplication.getAppliedAt())
                 .build();
     }
-
     public List<RecruiterApplicationResponseDto> getRecruiterApplications(){
 
         String email = SecurityContextHolder
@@ -85,8 +93,15 @@ public class JobApplicationService {
                 );
 
 
+        RecruiterProfile recruiterProfile =
+                recruiterProfileRepository.findByUser(recruiter)
+                        .orElseThrow(() ->
+                                new RuntimeException("Recruiter profile not found")
+                        );
+
+
         List<JobApplication> applications =
-                jobApplicationRepository.findByJobRecruiter(recruiter);
+                jobApplicationRepository.findByJobRecruiterProfile(recruiterProfile);
 
 
         return applications.stream()
@@ -129,7 +144,7 @@ public class JobApplicationService {
                         new RuntimeException("Application not found")
                 );
 
-        if (!application.getJob().getRecruiter().getId().equals(recruiter.getId())) {
+        if (!application.getJob().getRecruiterProfile().getId().equals(recruiter.getId())) {
             throw new RuntimeException(
                     "You are not authorized to update this application."
             );

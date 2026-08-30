@@ -24,9 +24,4 @@ public class AuthController {
 
         return ResponseEntity.ok(response);
     }
-
-    @GetMapping
-    public String test() {
-        return "JWT Authentication Successful";
-    }
 }

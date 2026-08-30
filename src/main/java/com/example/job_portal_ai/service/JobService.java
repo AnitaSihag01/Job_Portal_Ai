@@ -4,6 +4,7 @@ import com.example.job_portal_ai.dto.JobRequestDto;
 import com.example.job_portal_ai.dto.JobResponseDto;
 import com.example.job_portal_ai.dto.UpdateJobRequestDto;
 import com.example.job_portal_ai.entity.Job;
+import com.example.job_portal_ai.entity.RecruiterProfile;
 import com.example.job_portal_ai.entity.User;
 import com.example.job_portal_ai.entity.type.Role;
 import com.example.job_portal_ai.exception.CannotDeleteJobException;
@@ -11,6 +12,7 @@ import com.example.job_portal_ai.exception.JobNotFoundException;
 import com.example.job_portal_ai.exception.UserIsNotRecruiterException;
 import com.example.job_portal_ai.exception.UserNotFoundException;
 import com.example.job_portal_ai.repository.JobRepository;
+import com.example.job_portal_ai.repository.RecruiterProfileRepository;
 import com.example.job_portal_ai.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,6 +26,7 @@ public class JobService {
 
     private final JobRepository jobRepository; // jobs -> database
     private final UserRepository userRepository; // used to find logged-in recruiter
+    private final RecruiterProfileRepository recruiterProfileRepository;
 
 
     public JobResponseDto createJob(JobRequestDto request) {
@@ -39,7 +42,11 @@ public class JobService {
                 .orElseThrow(() ->
                         new UserNotFoundException("Recruiter not found"));
 
-
+        RecruiterProfile recruiterProfile =
+                recruiterProfileRepository.findByUser(recruiter)
+                        .orElseThrow(() ->
+                                new RuntimeException("Recruiter profile not found")
+                        );
         if(recruiter.getRole() != Role.RECRUITER){
             throw new UserIsNotRecruiterException(
                     "User is not recruiter"
@@ -55,7 +62,7 @@ public class JobService {
                 .salary(request.getSalary())
                 .location(request.getLocation())
                 .employmentType(request.getEmploymentType())
-                .recruiter(recruiter)
+                .recruiterProfile(recruiterProfile)
                 .build();
 
 
@@ -86,9 +93,13 @@ public class JobService {
         User recruiter = userRepository.findByEmail(email)
                 .orElseThrow(() ->
                         new UserNotFoundException("Recruiter not found"));
+        RecruiterProfile recruiterProfile =
+                recruiterProfileRepository.findByUser(recruiter)
+                        .orElseThrow(() ->
+                                new RuntimeException("Recruiter profile not found")
+                        );
 
-
-        List<Job> jobs = jobRepository.findByRecruiter(recruiter);
+        List<Job> jobs = jobRepository.findByRecruiterProfile(recruiterProfile);
 
 
         return jobs.stream()
@@ -101,8 +112,8 @@ public class JobService {
                         .salary(job.getSalary())
                         .location(job.getLocation())
                         .employmentType(job.getEmploymentType())
-                        .recruiterName(recruiter.getName())
-                        .recruiterEmail(recruiter.getEmail())
+                        .recruiterName(recruiterProfile.getCompanyName())
+                        .recruiterEmail(recruiterProfile.getUser().getEmail())
                         .build()
                 )
                 .toList();
@@ -127,7 +138,17 @@ public class JobService {
 
 
         // ownership(Recruiter) check
-        if(!job.getRecruiter().getId().equals(recruiter.getId())){  //  ⚠️⚠️ this is the security check
+        RecruiterProfile recruiterProfile =
+                recruiterProfileRepository.findByUser(recruiter)
+                        .orElseThrow(() ->
+                                new RuntimeException("Recruiter profile not found")
+                        );
+
+
+        if(!job.getRecruiterProfile()
+                .getId()
+                .equals(recruiterProfile.getId())){
+
             throw new RuntimeException("You cannot update this job");
         }
 
@@ -170,10 +191,24 @@ public class JobService {
                 .orElseThrow(() ->
                         new JobNotFoundException("Job not found")
                 );
+        RecruiterProfile recruiterProfile =
+                recruiterProfileRepository.findByUser(
+                                userRepository.findByEmail(email)
+                                        .orElseThrow(() ->
+                                                new UserNotFoundException("Recruiter not found")
+                                        )
+                        )
+                        .orElseThrow(() ->
+                                new RuntimeException("Recruiter profile not found")
+                        );
 
+        if(!job.getRecruiterProfile()
+                .getId()
+                .equals(recruiterProfile.getId())){
 
-        if(!job.getRecruiter().getEmail().equals(email)){
-            throw new CannotDeleteJobException("You cannot delete this job");
+            throw new CannotDeleteJobException(
+                    "You cannot delete this job"
+            );
         }
 
 
@@ -194,8 +229,8 @@ public class JobService {
                         .salary(job.getSalary())
                         .location(job.getLocation())
                         .employmentType(job.getEmploymentType())
-                        .recruiterName(job.getRecruiter().getName())
-                        .recruiterEmail(job.getRecruiter().getEmail())
+                        .recruiterName(job.getRecruiterProfile().getCompanyName())
+                        .recruiterEmail(job.getRecruiterProfile().getUser().getEmail())
                         .build()
                 )
                 .toList();

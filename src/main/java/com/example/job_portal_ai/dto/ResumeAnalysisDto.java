@@ -21,6 +21,10 @@ public class ResumeAnalysisDto {
     private String experience;
     private String githubUrl;
 
+    // real AI-generated feedback (from Gemini), separate from the
+    // regex-based fields above
+    private String aiFeedback;
+
     private LocalDateTime uploadedAt;
 
     private String resumeUrl;

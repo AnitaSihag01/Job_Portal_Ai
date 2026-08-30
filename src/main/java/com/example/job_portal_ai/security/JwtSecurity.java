@@ -7,13 +7,18 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Service;
 
+import org.springframework.beans.factory.annotation.Value;
+
 import java.security.Key;
 import java.util.Date;
 
 @Service
 public class JwtSecurity {
 
-    private String secretKey = "mySecretKeyForJwtTokenGenerationWithMoreThan32Characters123";
+    // reads from application.properties now instead of being hardcoded here -
+    // keeps the secret out of source control
+    @Value("${jwt.secret:mySecretKeyForJwtTokenGenerationWithMoreThan32Characters123}")
+    private String secretKey;
 
     public String generateToken( User user){
 

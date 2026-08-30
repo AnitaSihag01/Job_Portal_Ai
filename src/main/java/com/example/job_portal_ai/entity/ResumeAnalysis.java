@@ -51,6 +51,11 @@ public class ResumeAnalysis {
 
     private String githubUrl;
 
+    // real AI-generated feedback (from Gemini) - can be a long paragraph,
+    // so TEXT instead of the default varchar
+    @Column(columnDefinition = "TEXT")
+    private String aiFeedback;
+
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;

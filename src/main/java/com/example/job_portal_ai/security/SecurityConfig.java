@@ -12,6 +12,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -31,6 +36,9 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
 
+                // tell Spring Security to use our CORS rules below
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
@@ -40,10 +48,10 @@ public class SecurityConfig {
                                 "/api/auth/**",
                                 "/api/recruiter/register",
                                 "/api/candidate/register",
-                                "/api/ai/test",
-                                "/api/candidate/dashboard"
+                                "/api/ai/test"
                         ).permitAll()
-
+                        .requestMatchers("/api/candidate/**")
+                        .hasRole("CANDIDATE")
                         .requestMatchers("/api/recruiter/**")
                         .hasRole("RECRUITER")
 
@@ -59,6 +67,24 @@ public class SecurityConfig {
                 );
 
         return http.build();
+    }
+
+
+    // new bean: allows our React frontend (localhost:5173) to call this backend
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+
+        return source;
     }
 
 

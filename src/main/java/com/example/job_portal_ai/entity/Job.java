@@ -47,7 +47,7 @@ public class Job {
 
 
     @ManyToOne
-    @JoinColumn(name = "recruiter_id", nullable = false)
-    private User recruiter;
+    @JoinColumn(name = "recruiter_profile_id", nullable = false)
+    private RecruiterProfile recruiterProfile;
 
 }
