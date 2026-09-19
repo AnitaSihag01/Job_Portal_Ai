@@ -17,7 +17,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import com.example.job_portal_ai.dto.ApplicationStatusRequestDto;
-import com.example.job_portal_ai.entity.type.ApplicationStatus;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,9 +25,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class JobApplicationService {
 
-    private final JobApplicationRepository jobApplicationRepository;  //  save application
-    private final JobRepository jobRepository;  //  find the job candidate is applying for
-    private final UserRepository userRepository; //  find logged-in candidate
+    private final JobApplicationRepository jobApplicationRepository;
+    private final JobRepository jobRepository;
+    private final UserRepository userRepository;
     private final RecruiterProfileRepository recruiterProfileRepository;
 
     public JobApplicationResponseDto applyJob(JobApplicationRequestDto request){
@@ -38,24 +37,19 @@ public class JobApplicationService {
                 .getAuthentication()
                 .getName();
 
-
         User candidate = userRepository.findByEmail(email)
                 .orElseThrow(() ->
                         new UserNotFoundException("Candidate not found")
                 );
-
 
         Job job = jobRepository.findById(request.getJobId())
                 .orElseThrow(() ->
                         new RuntimeException("Job not found")
                 );
 
-
-        // new check -> stop duplicate applications
         if (jobApplicationRepository.existsByCandidateAndJob(candidate, job)) {
             throw new RuntimeException("You have already applied to this job");
         }
-
 
         JobApplication application = JobApplication.builder()
                 .candidate(candidate)
@@ -64,10 +58,8 @@ public class JobApplicationService {
                 .appliedAt(LocalDateTime.now())
                 .build();
 
-
         JobApplication savedApplication =
                 jobApplicationRepository.save(application);
-
 
         return JobApplicationResponseDto.builder()
                 .id(savedApplication.getId())
@@ -79,6 +71,37 @@ public class JobApplicationService {
                 .appliedAt(savedApplication.getAppliedAt())
                 .build();
     }
+
+    public List<JobApplicationResponseDto> getMyApplications(){
+
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        User candidate = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new UserNotFoundException("Candidate not found")
+                );
+
+        List<JobApplication> applications =
+                jobApplicationRepository.findByCandidate(candidate);
+
+        return applications.stream()
+                .map(application ->
+                        JobApplicationResponseDto.builder()
+                                .id(application.getId())
+                                .jobId(application.getJob().getId())
+                                .jobTitle(application.getJob().getTitle())
+                                .candidateName(candidate.getName())
+                                .candidateEmail(candidate.getEmail())
+                                .status(application.getStatus().name())
+                                .appliedAt(application.getAppliedAt())
+                                .build()
+                )
+                .toList();
+    }
+
     public List<RecruiterApplicationResponseDto> getRecruiterApplications(){
 
         String email = SecurityContextHolder
@@ -86,12 +109,10 @@ public class JobApplicationService {
                 .getAuthentication()
                 .getName();
 
-
         User recruiter = userRepository.findByEmail(email)
                 .orElseThrow(() ->
                         new UserNotFoundException("Recruiter not found")
                 );
-
 
         RecruiterProfile recruiterProfile =
                 recruiterProfileRepository.findByUser(recruiter)
@@ -99,10 +120,8 @@ public class JobApplicationService {
                                 new RuntimeException("Recruiter profile not found")
                         );
 
-
         List<JobApplication> applications =
                 jobApplicationRepository.findByJobRecruiterProfile(recruiterProfile);
-
 
         return applications.stream()
                 .map(application ->
@@ -115,12 +134,6 @@ public class JobApplicationService {
                                 .build()
                 )
                 .toList();
-
-        // Logic:
-        //Get logged-in recruiter email from JWT.
-        //Find recruiter user.
-        //Find all applications for recruiter's jobs.
-        //Convert them into safe response DTO.
     }
 
     public RecruiterApplicationResponseDto updateApplicationStatus(
@@ -164,13 +177,5 @@ public class JobApplicationService {
                 .candidateEmail(updatedApplication.getCandidate().getEmail())
                 .status(updatedApplication.getStatus().name())
                 .build();
-
-        // what this method do ->
-
-        //Gets the logged-in recruiter from the JWT.
-        //Finds the application by its ID.
-        //Checks that the logged-in recruiter actually owns the job. This prevents one recruiter from changing another recruiter's applications.
-        //Updates the status (SHORTLISTED, REJECTED, or HIRED).
-        //Saves the change and returns the updated response.
     }
 }

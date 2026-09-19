@@ -12,5 +12,7 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication,L
 
     List<JobApplication> findByJobRecruiterProfile(RecruiterProfile recruiterProfile); // find all the jobs belongs to this recruiter
 
+    List<JobApplication> findByCandidate(User candidate); // find all applications this candidate has submitted
+
     boolean existsByCandidateAndJob(User candidate, Job job); // check if candidate already applied to this job
 }

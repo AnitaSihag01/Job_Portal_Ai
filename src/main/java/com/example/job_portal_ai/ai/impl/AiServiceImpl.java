@@ -14,8 +14,6 @@ import java.util.Map;
 @Service
 public class AiServiceImpl implements AiService {
 
-    // when true, we skip the real Gemini call and return a fake response
-    // helps us avoid burning our free API quota while testing
     @Value("${ai.mock-enabled:false}")
     private boolean mockEnabled;
 
@@ -26,6 +24,7 @@ public class AiServiceImpl implements AiService {
 
     private static final String GEMINI_URL =
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent";
+
     @Override
     public String analyzeResume(String resumeText) {
 
@@ -64,7 +63,6 @@ public class AiServiceImpl implements AiService {
                 "list the skills found, and give 3-4 suggestions to improve it. " +
                 "Resume text:\n\n" + resumeText;
 
-        // build the request body the way Gemini expects it
         Map<String, Object> requestBody = Map.of(
                 "contents", List.of(
                         Map.of(
@@ -87,8 +85,6 @@ public class AiServiceImpl implements AiService {
             return extractTextFromResponse(response);
 
         } catch (Exception e) {
-            // if Gemini call fails (quota, network, bad key, etc.)
-            // fall back to mock so the app doesn't break
             System.out.println("Gemini call failed: " + e.getMessage());
             return mockAnalysis();
         }

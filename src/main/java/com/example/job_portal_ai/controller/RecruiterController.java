@@ -62,8 +62,6 @@ public class RecruiterController {
         return ResponseEntity.ok(response);
     }
 
-    // dashBoard
-
     @GetMapping("/dashboard")
     public ResponseEntity<RecruiterProfileResponse> dashboard() {
         return ResponseEntity.ok(recruiterProfileService.getProfile());
@@ -73,6 +71,5 @@ public class RecruiterController {
     public ResponseEntity<String> deleteProfile() {
         recruiterProfileService.deleteProfile();
         return ResponseEntity.ok("Recruiter profile deleted successfully.");
-
     }
 }

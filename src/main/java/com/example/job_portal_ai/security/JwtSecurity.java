@@ -2,21 +2,16 @@ package com.example.job_portal_ai.security;
 
 import com.example.job_portal_ai.entity.User;
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwt;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import org.springframework.beans.factory.annotation.Value;
-
-import java.security.Key;
 import java.util.Date;
 
 @Service
 public class JwtSecurity {
 
-    // reads from application.properties now instead of being hardcoded here -
-    // keeps the secret out of source control
     @Value("${jwt.secret:mySecretKeyForJwtTokenGenerationWithMoreThan32Characters123}")
     private String secretKey;
 

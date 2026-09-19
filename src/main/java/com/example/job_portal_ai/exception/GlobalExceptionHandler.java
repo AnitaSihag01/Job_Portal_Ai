@@ -1,6 +1,5 @@
 package com.example.job_portal_ai.exception;
 
-import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -9,9 +8,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.LocalDateTime;
 
 @RestControllerAdvice
-
 public class GlobalExceptionHandler {
-
 
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFound(
@@ -27,7 +24,6 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.NOT_FOUND)
                 .body(error);
     }
-
 
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleInvalidCredentials(
@@ -134,9 +130,6 @@ public class GlobalExceptionHandler {
                 .body(error);
     }
 
-    // catch-all for the plain RuntimeException("...") calls scattered
-    // around the services (e.g. "Job not found", "Profile not found")
-    // so they return a clean 400 instead of a raw 500 error page
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ErrorResponse> handleGenericRuntimeException(
             RuntimeException exception) {

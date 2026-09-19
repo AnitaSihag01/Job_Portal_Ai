@@ -49,8 +49,6 @@ public class RecruiterProfileService {
                                         .build()
                         );
 
-        // set the fields every time, whether this is a new profile
-        // or one that already existed - otherwise updates get silently ignored
         profile.setCompanyName(request.getCompanyName());
         profile.setCompanyDescription(request.getCompanyDescription());
         profile.setWebsite(request.getWebsite());
@@ -72,8 +70,6 @@ public class RecruiterProfileService {
                 .build();
     }
 
-    // separate update method, same logic as createProfile but named
-    // clearly so the controller can expose a proper PUT endpoint
     public RecruiterProfileResponse updateProfile(RecruiterProfileRequest request) {
         return createProfile(request);
     }

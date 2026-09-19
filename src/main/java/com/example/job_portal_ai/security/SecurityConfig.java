@@ -36,7 +36,6 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
 
-                // tell Spring Security to use our CORS rules below
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
                 .sessionManagement(session ->
@@ -70,7 +69,6 @@ public class SecurityConfig {
     }
 
 
-    // new bean: allows our React frontend (localhost:5173) to call this backend
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
